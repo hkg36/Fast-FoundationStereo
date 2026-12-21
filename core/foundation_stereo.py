@@ -2,28 +2,33 @@ import torch,pdb,logging,timm
 import torch.nn as nn
 import torch.nn.functional as F
 import numpy as np
-import sys,os
-code_dir = os.path.dirname(os.path.realpath(__file__))
-sys.path.append(f'{code_dir}/../')
-from core.update import BasicSelectiveMultiUpdateBlock
-from core.extractor import ContextNetSharedBackbone, Feature
-from core.geometry import Combined_Geo_Encoding_Volume
-from core.submodule import (
+import sys
+from .update import BasicSelectiveMultiUpdateBlock
+from .extractor import ContextNetSharedBackbone, Feature
+from .geometry import Combined_Geo_Encoding_Volume
+from .submodule import (
     BasicConv, Conv3dNormActReduced, ResnetBasicBlock3D, BasicConv_IN, Conv2x,
     FeatureAtt, CostVolumeDisparityAttention, SpatialAttentionExtractor,
     ChannelAttentionEnhancement, disparity_regression, context_upsample,
     build_gwc_volume_optimized_pytorch1, build_gwc_volume_triton,
     build_concat_volume_optimized_pytorch1, build_concat_volume_optimized_pytorch,
 )
-from core.utils.utils import InputPadder
-import Utils as U
+from .utils.utils import InputPadder
+from . import Utils as U
 import time
 
-sys.modules['foundation_stereo_ori'] = sys.modules['core']
-sys.modules['foundation_stereo_ori.submodule'] = sys.modules['core.submodule']
-sys.modules['foundation_stereo_ori.extractor'] = sys.modules['core.extractor']
-sys.modules['foundation_stereo_ori.update'] = sys.modules['core.update']
-sys.modules['foundation_stereo_ori.foundation_stereo'] = sys.modules['core.foundation_stereo']
+_package = sys.modules[__package__]
+sys.modules.setdefault('core', _package)
+sys.modules.setdefault('foundation_stereo_ori', _package)
+for _module_name in ('submodule', 'extractor', 'update', 'geometry', 'foundation_stereo', 'Utils', 'utils'):
+  _module = sys.modules.get(f'{__package__}.{_module_name}')
+  if _module is not None:
+    sys.modules.setdefault(f'core.{_module_name}', _module)
+    sys.modules.setdefault(f'foundation_stereo_ori.{_module_name}', _module)
+_utils_module = sys.modules.get(f'{__package__}.utils.utils')
+if _utils_module is not None:
+  sys.modules.setdefault('core.utils.utils', _utils_module)
+  sys.modules.setdefault('foundation_stereo_ori.utils.utils', _utils_module)
 class FoundationStereo(nn.Module):
   pass
 

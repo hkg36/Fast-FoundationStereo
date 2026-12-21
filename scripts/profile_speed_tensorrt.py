@@ -4,7 +4,7 @@ sys.path.append(f'{code_dir}/../')
 from omegaconf import OmegaConf
 import argparse, torch, logging, yaml, time
 import numpy as np
-from Utils import set_logging_format, set_seed
+from core.Utils import set_logging_format, set_seed
 from core.foundation_stereo import TrtRunner
 
 
