@@ -200,6 +200,8 @@ class FastFoundationStereo(nn.Module):
       features_right = [o[B:] for o in out]
       stem_2x = self.stem_2(image1)
 
+      if "normalize" not in self.args:
+        self.args.normalize = True
       if optimize_build_volume=='pytorch1':
         gwc_volume = build_gwc_volume_optimized_pytorch1(features_left[0], features_right[0], self.args.max_disp//4, self.cv_group, normalize=self.args.normalize)
       elif optimize_build_volume=='triton':
